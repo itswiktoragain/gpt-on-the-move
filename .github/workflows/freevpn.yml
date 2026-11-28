@@ -1,0 +1,43 @@
+name: FreeVPN desktop packages
+on:
+  push:
+    branches: [freevpn-build]
+    paths:
+      - 'freevpn/**'
+  workflow_dispatch:
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: Windows-x64
+          - os: macos-15
+            target: macOS-arm64
+          - os: macos-15-intel
+            target: macOS-x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python freevpn/freevpn.py --self-test
+      - run: python -m pip install pyinstaller
+      - if: runner.os == 'Windows'
+        run: python -m PyInstaller --clean --noconfirm --onefile --windowed --uac-admin --name FreeVPN freevpn/freevpn.py
+      - if: runner.os == 'macOS'
+        run: |
+          python -m PyInstaller --clean --noconfirm --windowed --name FreeVPN --osx-bundle-identifier com.freevpn.desktop freevpn/freevpn.py
+          ditto -c -k --sequesterRsrc --keepParent dist/FreeVPN.app FreeVPN-macOS.zip
+      - if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeVPN-${{ matrix.target }}
+          path: dist/FreeVPN.exe
+      - if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FreeVPN-${{ matrix.target }}
+          path: FreeVPN-macOS.zip
