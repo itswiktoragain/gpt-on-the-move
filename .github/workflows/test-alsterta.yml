@@ -1,0 +1,171 @@
+name: Alsterta browser tests
+on:
+  push:
+    branches: [alsterta]
+    paths:
+      - 'alsterta/**'
+      - '.github/workflows/test-alsterta.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium test runner
+        run: |
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Decode generated native test APK
+        run: |
+          base64 -d > native-probe.apk <<'APK'
+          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
+          syXK+/CsmD5Vn59DNhpX7ClRRcqPGhhpKjxGKNDs14S32iloWRlG3YGEKiAyUafIM+W4zhmsVqNbtdRFOBz9yalkpDh+3PVCFKjc
+          9OeinI8GLn15Jt9Tzup6Wa2Muc8IpDkIuVMdSRYinGcSQ19vnlgMXB46eo/d/Bu38iaWv1cr7+IY1t7Gcay9j+W7auWNvPJbKN/J
+          Rj5678l3kGFF69+TC63IR/62mla0l3xLyweXtMs3+X9QSwcI4O3VNjoGAADMCwAAUEsDBBQACAgIAIgEiV0AAAAAAAAAAAAAAAAZ
+          AAAAbGliL2FybTY0LXY4YS9saWJwcm9iZS5zb9VYa0wUVxQ+M7PA8ii+eClRBh+Jkri7ivJQU5cVKCKiriTWxrrM7g67K/tidkCR
+          Pgj1h33GjbS1rVpq2sTd/jFtGvurENOk/amxUlurBVMTG/ujDYqshtJ7d+6F2ZFpa2J/9IadM993z7nnvubcc3m5rqmeZRighYPz
+          MIMArESey1VzVWBEz3kwB9IRNqj0tHKISZVGwjPETq/sS0+VtEFsl6aur0+VeVyqVNthk3CmgsOvpkoL6d8xjT/2H+wuQqqk47Pf
+          kt2Gx/BH53wnsTuRpmCtXA6pks7hLmRHu/4kyhb0mzsL36jD79Lhn9Xhn9fhXTq8T4cP6vCyDo/neT5aJbpfagmfQ/gBwv9CFqSb
+          8EcaFFylaieLyEWYYHEbPIu5m8v63joTv37rXulnK6CxeatjR7ApJLihUegSHCHJ4xD8EVmUZMERFGRflxiWQk7RsV3wBWtcCPvk
+          blLRJDhFP0RkyS8GISD4/SEXBMSAK9wNoTCi/BFRbIeDkk8WQRKRB5c/FBGhTRLFx3e2xSu62iOdAfD7nEklUySE1u81ZbysAVLi
+          QquKZ1W8V8VzKj6s4tXf/SEVn6bie1W8el8fVfEZKv6Yijeq+BMqPlPFNyfHzEfkkCR4RB5PJ98m+PyiW1uFJ5ZWmd2CLJg7I6Jk
+          tpjR5Jro5JpUk2tuQ7oRs8KY5EMy8Kv5Gvv2inU82gy81BkM+oIerZvkKlI/aK6LuY34G8dz+LUVYBOSxhoAXPebDeAsGQfd48xh
+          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
+          APK
+      - name: Verify native execution and real browser persistence
+        run: |
+          cat > test_alsterta.py <<'PYTEST'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import tempfile, subprocess, time, urllib.request, zipfile
+
+          with zipfile.ZipFile('probe.apks', 'w') as archive:
+              archive.write('native-probe.apk', 'base.apk')
+          server = subprocess.Popen(['python', '-m', 'http.server', '8765', '-b', '127.0.0.1', '-d', 'alsterta'])
+          try:
+              for _ in range(50):
+                  try:
+                      urllib.request.urlopen('http://127.0.0.1:8765/', timeout=1).close()
+                      break
+                  except OSError:
+                      time.sleep(.2)
+              with sync_playwright() as p, tempfile.TemporaryDirectory() as prof:
+                  def start():
+                      b = p.chromium.launch_persistent_context(prof, headless=True, viewport={'width': 1440, 'height': 900})
+                      page = b.pages[0]
+                      page.set_default_timeout(15000)
+                      page.goto('http://127.0.0.1:8765/')
+                      return b, page
+                  b, page = start()
+                  errors = []
+                  page.on('pageerror', lambda e: errors.append(str(e)))
+                  page.wait_for_function("['Storage ready', 'Storage protected'].includes(document.getElementById('dbstatus').textContent)")
+                  page.locator('#apk').set_input_files('probe.apks')
+                  page.wait_for_function("document.querySelector('#applist').textContent.includes('Native Probe')")
+                  page.click('#launch')
+                  page.get_by_text('Alsterta Native Probe - ARM64 JNI running', exact=True).wait_for()
+                  message = 'Alsterta real browser persistence test'
+                  page.locator('#screen input').fill(message)
+                  page.get_by_role('button', name='Save to IndexedDB').click()
+                  page.get_by_text('Saved preferences and file', exact=True).wait_for()
+                  page.wait_for_function("document.querySelector('#files').textContent.includes('message.txt') && document.querySelector('#files').textContent.includes('native.txt')")
+                  assert not errors, errors
+                  b.close()
+                  b, page = start()
+                  page.wait_for_function("document.querySelector('#applist').textContent.includes('Native Probe')")
+                  page.click('#launch')
+                  page.get_by_text('Alsterta Native Probe - ARM64 JNI running', exact=True).wait_for()
+                  page.get_by_text('Saved data restored from IndexedDB', exact=True).wait_for()
+                  assert page.locator('#screen input').input_value() == message
+                  records = page.evaluate("""async () => { const r = indexedDB.open('alsterta-device-v1', 1); const db = await new Promise((ok, no) => {r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error)}); const store = db.transaction('data','readonly').objectStore('data'); const all = store.getAll(); const rows = await new Promise((ok,no)=>{all.onsuccess=()=>ok(all.result);all.onerror=()=>no(all.error)}); return rows.map(r=>({owner:r.owner,path:r.path,kind:r.kind,value:r.kind==='file'?new TextDecoder().decode(r.value):r.value})); }""")
+                  assert any(r['path']=='/files/native.txt' and r['value']=='Alsterta Native Probe - ARM64 JNI running' for r in records), records
+                  assert any(r['path']=='/files/message.txt' and r['value']==message for r in records), records
+                  assert any(r['path']=='/shared_prefs/settings.json' and r['value']['message']==message for r in records), records
+                  b.close()
+                  print('PASS: real IndexedDB storage, APK archive import, ARM64 JNI and native file I/O, full browser restart')
+          finally:
+              server.terminate()
+              server.wait()
+          PYTEST
+          python test_alsterta.py
