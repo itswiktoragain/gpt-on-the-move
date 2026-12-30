@@ -1,0 +1,47 @@
+name: Qwen live chat
+on:
+  push:
+    branches: [qwen-chat-live-1230]
+    paths: ['.github/workflows/live-chat.yml']
+permissions:
+  contents: write
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          cat > /tmp/send <<'EOF'
+          set -e
+          git add -f chat.json
+          git diff --cached --quiet && exit 0
+          git commit -qm "Refresh Qwen transcript"
+          git push origin HEAD:qwen-chat-live-1230
+          EOF
+          echo '{"status":"Installing dependencies","messages":[],"turns":[],"missing":0}' > chat.json
+          bash /tmp/send
+          rm chat.json
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q transformers accelerate
+      - run: |
+          CHAT_PATH=chat.json python letter-test/experiment.py &
+          pid=$!
+          while kill -0 "$pid" 2>/dev/null; do
+            if test -f chat.json; then bash /tmp/send || true; fi
+            sleep 12
+          done
+          result=0
+          wait "$pid" || result=$?
+          if [ "$result" != 0 ]; then
+            python -c 'import json,pathlib;p=pathlib.Path("chat.json");d=json.loads(p.read_text()) if p.exists() else dict(messages=[],turns=[],missing=0);d["status"]="Stopped • "+d.get("status","startup failed");p.write_text(json.dumps(d))'
+          fi
+          bash /tmp/send
+          exit "$result"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-chat
+          path: chat.json
