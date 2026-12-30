@@ -1,1 +1,7 @@
-{"status":"Installing dependencies","messages":[],"turns":[],"missing":0}
+{
+  "messages": [],
+  "turns": [],
+  "missing": 0,
+  "status": "loading",
+  "model": "Qwen/Qwen3.8-27B"
+}
