@@ -1,0 +1,22 @@
+name: Qwen letter test
+on:
+  push:
+    branches: [qwen-letter-test-1230]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          curl -fsSL 'https://huggingface.co/api/models?author=Qwen&search=Qwen3.8' | python -c 'import json,sys; print([m["id"] for m in json.load(sys.stdin)])'
+          python -m pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q transformers accelerate
+      - run: CHAT_PATH=chat.json python letter-test/experiment.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-chat
+          path: chat.json
